@@ -30,7 +30,7 @@ console = Console()
 @click.group()
 @click.version_option(package_name="bridge")
 def cli():
-    """Dev CLI for the UNS Bridge Connector 2.0 (Business Central Shopfloor API).
+    """Dev CLI for the UNS Bridge Connector 2.1 (Business Central Shopfloor API).
 
     Reads the order book and writes execution facts the way the PREKIT Execution app does.
     SaaS: BC_TENANT/BC_ENV + az login. On-prem/container: BC_API_BASE_URL (+ BC_USERNAME/BC_PASSWORD).

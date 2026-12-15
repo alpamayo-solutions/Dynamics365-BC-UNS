@@ -194,7 +194,10 @@ class BCClient:
         if order_no:
             filters.append(f"prodOrderNo eq {_odata_str(order_no)}")
         if step_id:
-            filters.append(f"stepId eq {_odata_str(step_id)}")
+            # stepId is computed and cannot be filtered: filter on its parts (contract, "Step id").
+            order, ref, operation = step_id.split(":")
+            filters.append(f"prodOrderNo eq {_odata_str(order)} and routingReferenceNo eq {int(ref)}"
+                           f" and operationNo eq {_odata_str(operation)}")
         params = {"$top": str(top)}
         if filters:
             params["$filter"] = " and ".join(filters)
