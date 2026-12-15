@@ -1,6 +1,6 @@
-# Execution app contract (UNS Bridge Connector 3.0)
+# Execution app contract (UNS Bridge Connector 2.1)
 
-UNS Bridge Connector 3.0 is the Business Central side of the PREKIT Execution app.
+UNS Bridge Connector 2.1 is the Business Central side of the PREKIT Execution app.
 The Execution app's BC adapter (alpamayo-chocolate-2, `erp-bridge`, `ERP_KIND=businesscentral`)
 reads the order book from these API pages and writes the operator's execution facts back.
 

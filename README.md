@@ -60,7 +60,7 @@ reports what happened: a shift lead may start a later step first) and refuses re
 
 - Business Central 26 (2025 release wave 1) or later, Cloud or on-premises.
 - Upload `alpamayo_UNS Bridge Connector_<version>.app` in **Extension Management**.
-- Upgrading from 2.0 works in place. 3.0 replaces the `stepFinishes` API by `stepReports`; the 2.0 Step Finish
+- Upgrading from 2.0 works in place. 2.1 replaces the `stepFinishes` API by `stepReports`; the 2.0 Step Finish
   table is obsolete, its rows stay readable for administrators. Set Time Zone and Production Day Starts At in
   Shopfloor Execution Setup after the upgrade (the setup takes the time zone of the first user who opens it).
 - Upgrading from 1.x works in place. The 1.x execution tables are obsolete since 2.0 and their data is
