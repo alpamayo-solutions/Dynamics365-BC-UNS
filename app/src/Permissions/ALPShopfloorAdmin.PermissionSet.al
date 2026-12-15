@@ -5,7 +5,7 @@ permissionset 50042 "ALP Shopfloor Admin"
     IncludedPermissionSets = "ALP Shopfloor View";
 
 #pragma warning disable AL0432
-    // The 1.x tables stay until a later version removes them; only admins can see what is left in them.
+    // The 1.x tables and the 2.0 step finish log stay until a later version removes them; only admins can see what is left in them.
     Permissions =
         tabledata "ALP Shopfloor Setup" = RIMD,
         tabledata "Production Order" = RM,
@@ -14,6 +14,7 @@ permissionset 50042 "ALP Shopfloor Admin"
         tabledata "ALP UNS Topic Mapping" = RD,
         tabledata "ALP Work Log Entry" = RD,
         tabledata "ALP Execution Correction" = RD,
-        tabledata "ALP Execution Time Attribution" = RD;
+        tabledata "ALP Execution Time Attribution" = RD,
+        tabledata "ALP Step Finish" = RD;
 #pragma warning restore AL0432
 }

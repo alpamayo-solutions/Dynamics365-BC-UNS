@@ -1,6 +1,6 @@
 """Scripted smoke run of the Execution app surface against a live Business Central.
 
-It WRITES to BC (finishes a step, posts person time, adds/deletes a note, moves a step, sets a
+It WRITES to BC (reports and finishes steps, posts person time, adds/deletes a note, moves a step, sets a
 fine plan), so it refuses to run without --yes. Use a fresh released order with at least two
 routing lines whose steps are not started yet; checks that need a state the order no longer has
 are reported as SKIP, not FAIL.
@@ -98,7 +98,7 @@ def e2e(order_no: str, yes: bool, employee_no: str | None, output_qty: float, mo
     """Smoke-test the Execution app API on ORDER against a live BC (writes data; needs --yes)."""
     if not yes:
         raise click.UsageError(
-            "bridge e2e writes to Business Central (finish, person time, note, move, plan). "
+            "bridge e2e writes to Business Central (step reports, person time, note, move, plan). "
             "Re-run with --yes on a test order."
         )
     run = Run()
@@ -155,40 +155,46 @@ def _run(client: BCClient, run: Run, order_no: str, employee_no: str | None, out
     step1, step2 = seq[0], seq[1]
     now = utc_now()
 
-    # -- out-of-order finish: step 2 before step 1 -> 400 ---------------
+    # -- out-of-order report: step 2 before step 1 is recorded, not refused ---
     if step1.done or step2.done:
-        run.skip("finish step 2 before step 1 refused", "needs a fresh order (step 1 or 2 already done)")
+        run.skip("report step 2 before step 1 accepted", "needs a fresh order (step 1 or 2 already done)")
     else:
-        try:
-            r = client.post_step_finish({"eventId": str(uuid4()), "stepId": step2.step_id,
-                                         "finishedAt": bc_datetime(now), "outputQuantity": output_qty})
-            run.add("finish step 2 before step 1 refused", False, f"accepted with result={r.get('result')}")
-        except BCApiError as e:
-            run.add("finish step 2 before step 1 refused", e.status_code == 400, f"HTTP {e.status_code}: {e.message}")
+        run.call("report step 2 before step 1 accepted", lambda: client.post_step_report({
+            "eventId": str(uuid4()), "reportKey": f"{step2.step_id}@e2e-interim", "stepId": step2.step_id,
+            "periodStart": bc_datetime(now - timedelta(minutes=30)), "periodEnd": bc_datetime(now),
+            "outputQuantity": 0, "final": False}),
+            lambda r: (r.get("result") in ("Recorded", "Posted"), f"result={r.get('result')}"))
 
-    # -- finish step 1, then repeat the same eventId -> Duplicate -----------
+    # -- final report of step 1, repeat (Duplicate), revision (supersedes) ------
     if step1.done:
-        run.skip("finish step 1", f"{step1.step_id} already done; use a fresh order")
+        run.skip("final report of step 1", f"{step1.step_id} already done; use a fresh order")
         run.skip("repeat eventId is Duplicate", "step 1 not finished by this run")
+        run.skip("revision supersedes the period", "step 1 not finished by this run")
     else:
-        finish_payload = {
+        report_payload = {
             "eventId": str(uuid4()),
+            "reportKey": f"{step1.step_id}@e2e",
             "stepId": step1.step_id,
-            "startedAt": bc_datetime(now - timedelta(minutes=30)),
-            "finishedAt": bc_datetime(now),
+            "periodStart": bc_datetime(now - timedelta(minutes=30)),
+            "periodEnd": bc_datetime(now),
+            "final": True,
             "outputQuantity": output_qty,
             "runMinutes": 25,
             "setupMinutes": 5,
         }
-        first = run.call("finish step 1", lambda: client.post_step_finish(finish_payload),
+        first = run.call("final report of step 1", lambda: client.post_step_report(report_payload),
                          lambda r: (r.get("result") in ("Recorded", "Posted"), f"result={r.get('result')}"))
         if first is not None:
             after = client.get_step(step1.step_id)
             run.add("step 1 reads as done", after.done,
                     f"executionFinished={after.execution_finished}, routingStatus={after.routing_status}, "
                     f"outputQuantity={after.output_quantity}")
-            run.call("repeat eventId is Duplicate", lambda: client.post_step_finish(finish_payload),
+            run.call("repeat eventId is Duplicate", lambda: client.post_step_report(report_payload),
                      lambda r: (r.get("result") == "Duplicate", f"result={r.get('result')}"))
+            revision = {**report_payload, "eventId": str(uuid4()), "runMinutes": 30}
+            run.call("revision supersedes the period", lambda: client.post_step_report(revision),
+                     lambda r: (r.get("status") == "Active" and r.get("result") in ("Recorded", "Posted"),
+                                f"status={r.get('status')}, result={r.get('result')}"))
 
     # -- person time: second revision supersedes the first -----------------
     if not employee_no:

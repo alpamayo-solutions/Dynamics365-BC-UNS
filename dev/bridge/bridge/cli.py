@@ -5,12 +5,12 @@ from rich.console import Console
 
 from .commands.e2e import e2e
 from .commands.execution import (
-    finish,
     machine_centers,
     move,
     note,
     person_time,
     plan,
+    report,
     steps,
 )
 from .commands.orders import (
@@ -143,7 +143,7 @@ for command in (
     setup,
     steps,
     machine_centers,
-    finish,
+    report,
     person_time,
     note,
     move,

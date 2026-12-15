@@ -101,6 +101,20 @@ codeunit 50100 "ALP Step Resolver"
         Error(UnknownWorkPlaceTypeErr, TypeText);
     end;
 
+    /// <summary>True when the center is the step's planned place or inside it: a machine center belongs to the
+    /// work center the step is planned on.</summary>
+    procedure IsInPlannedPlace(RoutingLine: Record "Prod. Order Routing Line"; PlaceType: Enum "Capacity Type Routing"; PlaceNo: Code[20]): Boolean
+    var
+        MachineCenter: Record "Machine Center";
+    begin
+        if (RoutingLine.Type = PlaceType) and (RoutingLine."No." = PlaceNo) then
+            exit(true);
+        if (RoutingLine.Type = RoutingLine.Type::"Work Center") and (PlaceType = PlaceType::"Machine Center") then
+            if MachineCenter.Get(PlaceNo) then
+                exit(MachineCenter."Work Center No." = RoutingLine."No.");
+        exit(false);
+    end;
+
     /// <summary>True when capacity (time or output) was already posted for the step.</summary>
     procedure HasPostedCapacity(RoutingLine: Record "Prod. Order Routing Line"): Boolean
     var

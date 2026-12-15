@@ -1,7 +1,8 @@
 /// <summary>
-/// Company-wide settings for the Execution app integration.
-/// Post Output is off by default: the extension then only records execution facts on the routing line
-/// and never posts. When on, a finished step posts an output journal line (see ALP Step Finish Svc).
+/// Company-wide settings for the Execution app integration. The Execution app reads them through the
+/// shopfloorSetup API, so Business Central is the one place that defines the plant's clock and periods.
+/// Post Output is off by default: the extension then only records execution facts and never posts.
+/// When on, a step report posts an output journal line (see ALP Step Report Svc).
 /// </summary>
 table 50100 "ALP Shopfloor Setup"
 {
@@ -18,7 +19,29 @@ table 50100 "ALP Shopfloor Setup"
         field(2; "Post Output"; Boolean)
         {
             Caption = 'Post Output';
-            DataClassification = CustomerContent;
+        }
+        field(3; "Time Zone"; Text[180])
+        {
+            Caption = 'Time Zone';
+            TableRelation = "Time Zone".ID;
+            ValidateTableRelation = true;
+        }
+        field(4; "Production Day Starts At"; Time)
+        {
+            Caption = 'Production Day Starts At';
+        }
+        field(5; "Plant Shop Calendar"; Code[10])
+        {
+            Caption = 'Plant Shop Calendar';
+            TableRelation = "Shop Calendar";
+        }
+        field(6; "Person Time Split"; Enum "ALP Period Boundary")
+        {
+            Caption = 'Person Time Split';
+        }
+        field(7; "Interim Output"; Enum "ALP Period Boundary")
+        {
+            Caption = 'Interim Output';
         }
     }
 
@@ -30,11 +53,17 @@ table 50100 "ALP Shopfloor Setup"
         }
     }
 
+    /// <summary>Reads the setup. The first read creates it, with the time zone of the user who opens it.</summary>
     procedure GetOrInit()
+    var
+        UserPersonalization: Record "User Personalization";
     begin
         if Get() then
             exit;
         Init();
+        "Production Day Starts At" := 000000T;
+        if UserPersonalization.Get(UserSecurityId()) then
+            "Time Zone" := UserPersonalization."Time Zone";
         Insert();
     end;
 }

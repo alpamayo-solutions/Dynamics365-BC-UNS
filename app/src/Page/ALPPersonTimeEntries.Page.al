@@ -42,6 +42,10 @@ page 50102 "ALP Person Time Entries"
                 {
                     ToolTip = 'Specifies when the time slice ended.';
                 }
+                field("Production Date"; Rec."Production Date")
+                {
+                    ToolTip = 'Specifies the production date the slice belongs to, by the plant time zone and production day start in Shopfloor Execution Setup.';
+                }
                 field(Minutes; Rec.Minutes)
                 {
                     ToolTip = 'Specifies the length of the time slice in minutes.';

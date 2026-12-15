@@ -13,7 +13,7 @@ flowchart LR
     APP["PREKIT Execution app<br/>operators, stations, machines"]
     BC --- EXT
     ADP -- "order book (read)" --> EXT
-    ADP -- "finishes, person time, notes,<br/>moves, fine plan (write)" --> EXT
+    ADP -- "step reports, person time, notes,<br/>moves, fine plan (write)" --> EXT
     APP <--> ADP
 ```
 
@@ -21,8 +21,10 @@ flowchart LR
 
 | Direction | What | Where in BC |
 |---|---|---|
-| Read | Released and recently finished production orders, routing lines as **steps** (sequence, place, planned minutes, routing status), work and machine centers, items | API pages |
-| Write | **Step finish**: output, scrap, setup and run time, where it ran, who finished it | Routing line fields; optionally an output journal posting |
+| Read | Released and recently finished production orders, routing lines as **steps** (sequence, place, planned minutes, routing status), items | API pages |
+| Read | **Place tree**: work center groups, work centers, machine centers | API pages |
+| Read | **Plant clock**: time zone, production day start, shop calendars and shifts, where periods are cut, allowed posting dates | Shopfloor Execution Setup, shop calendars |
+| Write | **Step reports** per period (shift, production day, or the whole step): output, scrap, setup and run time, where it ran; the final one finishes the step. Corrections revise a period. | Routing line fields; optionally output journal postings |
 | Write | **Person time** per step (one row per time slice; revisions supersede, cancels cancel) | Execution Person Time |
 | Write | **Operator notes** on a production order | Notes FactBox of the order |
 | Write | **Step moves** (reroute a not-started step to another work or machine center) | Routing line Type / No. |
@@ -34,21 +36,34 @@ The full API contract, including the step id format and error semantics, is in
 
 ## Posting: off by default
 
-**Shopfloor Execution Setup → Post Output** decides what a finished step does:
+**Shopfloor Execution Setup → Post Output** decides what a step report does:
 
 | Post Output | Effect |
 |---|---|
-| Off (default) | The step is recorded on the routing line (Execution Finished, output, scrap). Nothing is posted; inventory, capacity and costing are untouched. |
-| On | The step also posts one output journal line, exactly as the standard Production Journal would: output and scrap quantity, setup and run time, Finished = yes. The routing status becomes Finished; on the last operation the output is booked to inventory and backward-flushed components are consumed. |
+| Off (default) | The report is recorded (Step Reports) and summed on the routing line (Execution Finished, output, scrap). Nothing is posted; inventory, capacity and costing are untouched. |
+| On | Each report also posts one output journal line, exactly as the standard Production Journal would: output and scrap quantity, setup and run time, on the period's production date; Finished = yes on the step's final report. The routing status then becomes Finished; on the last operation the output is booked to inventory and backward-flushed components are consumed. |
 
-In both modes Business Central records a finish even before earlier operations are done (the shop floor
-reports what happened: a shift lead may start a later step first) and refuses finishes on held orders.
+**Interim Output** (None / Calendar Day / Production Day / Shift) makes the Execution app report a step that runs
+across periods at the end of each period, not only at its finish. A correction of a period posts the difference
+on that period's date. With Post Output on, corrections that lower output already posted on the last operation,
+or that fall outside the allowed posting dates, are not possible.
+
+**Plant clock**: Time Zone and Production Day Starts At decide every posting date, journal time and production
+date, whatever time zone the integration user has. Shifts come from the shop calendars (a work center's own; a
+machine center uses its work center's; Plant Shop Calendar for plant-wide reports). **Person Time Split** tells
+the Execution app where to cut person time.
+
+In both modes Business Central records a report even before earlier operations are done (the shop floor
+reports what happened: a shift lead may start a later step first) and refuses reports on held orders.
 
 ## Install and upgrade
 
 - Business Central 26 (2025 release wave 1) or later, Cloud or on-premises.
 - Upload `alpamayo_UNS Bridge Connector_<version>.app` in **Extension Management**.
-- Upgrading from 1.x works in place. The 1.x execution tables are obsolete in 2.0 and their data is
+- Upgrading from 2.0 works in place. 3.0 replaces the `stepFinishes` API by `stepReports`; the 2.0 Step Finish
+  table is obsolete, its rows stay readable for administrators. Set Time Zone and Production Day Starts At in
+  Shopfloor Execution Setup after the upgrade (the setup takes the time zone of the first user who opens it).
+- Upgrading from 1.x works in place. The 1.x execution tables are obsolete since 2.0 and their data is
   deleted during the upgrade; nothing from 1.x is carried over.
 - Permission sets:
   - **ALP Shopfloor Exec** for the Execution app's integration user (Entra app). With Post Output on,
@@ -84,7 +99,7 @@ the test library symbols (Library Assert, Tests-TestLibraries and their dependen
 ### Run tests
 
 Tests need a Business Central service tier, which runs only on Windows. CI (`.github/workflows/build.yml`)
-creates a BC 26 container with BcContainerHelper, installs the last 1.x release, upgrades it to the build,
+creates a BC 26 container with BcContainerHelper, installs the last 2.0 release, upgrades it to the build,
 then publishes and runs the test app. To do the same on a Windows machine, run the steps of that workflow
 in PowerShell.
 

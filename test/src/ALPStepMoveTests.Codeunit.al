@@ -53,14 +53,12 @@ codeunit 50155 "ALP Step Move Tests"
         ProductionOrder: Record "Production Order";
         WorkCenter: Record "Work Center";
         OtherWorkCenter: Record "Work Center";
-        StepFinish: Record "ALP Step Finish";
         StepMove: Record "ALP Step Move";
     begin
         Helper.SetPostOutput(false);
         Helper.CreateReleasedOrderTwoSteps(ProductionOrder, WorkCenter, 10);
         LibraryManufacturing.CreateWorkCenterWithCalendar(OtherWorkCenter);
-        Helper.NewStepFinish(StepFinish, Helper.StepId(ProductionOrder, '10'), 10);
-        Helper.FinishStep(StepFinish);
+        Helper.FinishStep(ProductionOrder, '10', 10);
 
         asserterror Move(StepMove, Helper.StepId(ProductionOrder, '10'), 'Work Center', OtherWorkCenter."No.");
 

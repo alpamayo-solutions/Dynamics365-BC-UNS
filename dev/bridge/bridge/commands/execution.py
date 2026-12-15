@@ -150,22 +150,24 @@ def machine_centers(client: BCClient, json_out: bool):
 # -- write ----------------------------------------------------------------
 
 
-@click.command("finish")
+@click.command("report")
 @click.argument("step_id")
-@click.option("--output", "output_qty", type=float, required=True, help="Good quantity (>= 0)")
-@click.option("--scrap", "scrap_qty", type=float, help="Scrap quantity")
+@click.option("--output", "output_qty", type=float, required=True, help="Good quantity of the period (>= 0)")
+@click.option("--scrap", "scrap_qty", type=float, help="Scrap quantity of the period")
 @click.option("--scrap-code", help="Scrap code (must exist in BC)")
-@click.option("--run-min", type=float, help="Machine run minutes")
-@click.option("--setup-min", type=float, help="Setup minutes")
+@click.option("--run-min", type=float, help="Machine run minutes of the period")
+@click.option("--setup-min", type=float, help="Setup minutes of the period")
 @click.option("--ran-on-type", type=WORK_PLACE_TYPES, help="Where it ran, when not the planned place")
 @click.option("--ran-on-no", help="Work/machine center no. it ran on")
 @click.option("--employee", "employee_no", help="Employee no. who finished it")
-@click.option("--started-at", type=DATETIME, help="UTC, e.g. 2026-11-04T08:00:00Z")
-@click.option("--finished-at", type=DATETIME, help="UTC (default: now)")
+@click.option("--period-start", type=DATETIME, help="UTC, e.g. 2026-11-04T06:00:00Z (default: period end - 1 h)")
+@click.option("--period-end", type=DATETIME, help="UTC (default: now)")
+@click.option("--final", is_flag=True, help="This report finishes the step")
+@click.option("--report-key", help="The period; repeat it to revise the period (default: STEP_ID@period start)")
 @click.option("--event-id", help="Idempotency key (default: new uuid4)")
 @click.option("--json-output", "json_out", is_flag=True, help="Output as JSON")
 @bc_command
-def finish(
+def report(
     client: BCClient,
     step_id: str,
     output_qty: float,
@@ -176,20 +178,26 @@ def finish(
     ran_on_type: str | None,
     ran_on_no: str | None,
     employee_no: str | None,
-    started_at: datetime | None,
-    finished_at: datetime | None,
+    period_start: datetime | None,
+    period_end: datetime | None,
+    final: bool,
+    report_key: str | None,
     event_id: str | None,
     json_out: bool,
 ):
-    """POST stepFinishes: finish STEP_ID ("{order}:{routingRef}:{opNo}")."""
+    """POST stepReports: report a period of STEP_ID ("{order}:{routingRef}:{opNo}")."""
     if bool(ran_on_type) != bool(ran_on_no):
         raise click.UsageError("--ran-on-type and --ran-on-no go together.")
+    end = period_end or utc_now()
+    start = period_start or end - timedelta(hours=1)
     payload = {
         "eventId": event_id or str(uuid4()),
+        "reportKey": report_key or f"{step_id}@{bc_datetime(start)}",
         "stepId": step_id,
-        "finishedAt": bc_datetime(finished_at or utc_now()),
+        "periodStart": bc_datetime(start),
+        "periodEnd": bc_datetime(end),
+        "final": final,
         "outputQuantity": output_qty,
-        "startedAt": _ts(started_at),
         "scrapQuantity": scrap_qty,
         "scrapCode": scrap_code,
         "runMinutes": run_min,
@@ -198,11 +206,12 @@ def finish(
         "ranOnNo": ran_on_no,
         "employeeNo": employee_no,
     }
-    result = client.post_step_finish({k: v for k, v in payload.items() if v is not None})
+    result = client.post_step_report({k: v for k, v in payload.items() if v is not None})
     _print_result(
         result,
         json_out,
-        ["eventId", "stepId", "result", "outputQuantity", "scrapQuantity", "itemLedgerEntryNo", "capacityLedgerEntryNo"],
+        ["eventId", "reportKey", "stepId", "productionDate", "status", "result", "outputQuantity",
+         "postedOutputQuantity", "itemLedgerEntryNo", "capacityLedgerEntryNo"],
     )
 
 

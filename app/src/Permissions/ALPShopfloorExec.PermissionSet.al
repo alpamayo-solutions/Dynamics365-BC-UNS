@@ -11,7 +11,7 @@ permissionset 50041 "ALP Shopfloor Exec"
 
     Permissions =
         tabledata "ALP Shopfloor Setup" = RI,
-        tabledata "ALP Step Finish" = RI,
+        tabledata "ALP Step Report" = RIM,
         tabledata "ALP Person Time Entry" = RIM,
         tabledata "ALP Order Note" = RID,
         tabledata "ALP Step Move" = RI,
@@ -22,11 +22,11 @@ permissionset 50041 "ALP Shopfloor Exec"
         tabledata "Capacity Ledger Entry" = R,
         tabledata "Item Ledger Entry" = R,
         tabledata "Source Code Setup" = R,
-        codeunit "ALP Step Finish Svc" = X,
+        codeunit "ALP Step Report Svc" = X,
         codeunit "ALP Person Time Svc" = X,
         codeunit "ALP Order Note Svc" = X,
         codeunit "ALP Step Move Svc" = X,
-        page "ALP Step Finishes API" = X,
+        page "ALP Step Reports API" = X,
         page "ALP Person Times API" = X,
         page "ALP Order Notes API" = X,
         page "ALP Step Moves API" = X,

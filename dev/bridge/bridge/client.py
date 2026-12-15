@@ -243,8 +243,15 @@ class BCClient:
     # Every write is one command row with an idempotency key; a repeat returns
     # 201 with result = "Duplicate" (orderNotes: the existing row).
 
-    def post_step_finish(self, payload: dict[str, Any]) -> dict[str, Any]:
-        return self._request("POST", f"{self.custom_api_url}/stepFinishes", json=payload)
+    def post_step_report(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return self._request("POST", f"{self.custom_api_url}/stepReports", json=payload)
+
+    def get_shopfloor_setup(self) -> dict[str, Any]:
+        rows = self._list("shopfloorSetup", {})
+        return rows[0] if rows else {}
+
+    def get_work_center_groups(self) -> list[dict[str, Any]]:
+        return self._list("workCenterGroups", {})
 
     def post_person_time(self, payload: dict[str, Any]) -> dict[str, Any]:
         return self._request("POST", f"{self.custom_api_url}/personTimes", json=payload)

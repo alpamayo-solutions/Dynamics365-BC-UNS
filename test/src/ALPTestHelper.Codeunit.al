@@ -64,24 +64,64 @@ codeunit 50150 "ALP Test Helper"
         Setup.Modify();
     end;
 
-    procedure NewStepFinish(var StepFinish: Record "ALP Step Finish"; StepIdValue: Text[100]; OutputQty: Decimal)
+    /// <summary>Sets the plant clock. Tests that change it set it back with SetClock('', 0T).</summary>
+    procedure SetClock(TimeZoneId: Text[180]; DayStart: Time)
+    var
+        Setup: Record "ALP Shopfloor Setup";
     begin
-        Clear(StepFinish);
-        StepFinish."Event Id" := CopyStr(Format(CreateGuid()), 1, MaxStrLen(StepFinish."Event Id"));
-        StepFinish."Step Id" := StepIdValue;
-        StepFinish."Started At" := CreateDateTime(WorkDate(), 080000T);
-        StepFinish."Finished At" := CreateDateTime(WorkDate(), 090000T);
-        StepFinish."Run Minutes" := 50;
-        StepFinish."Setup Minutes" := 10;
-        StepFinish."Output Quantity" := OutputQty;
+        Setup.GetOrInit();
+        Setup."Time Zone" := TimeZoneId;
+        Setup."Production Day Starts At" := DayStart;
+        Setup.Modify();
+    end;
+
+    /// <summary>A UTC instant, independent of the session's time zone. TimeText is "hh:mm:ss".</summary>
+    procedure Utc(OnDate: Date; TimeText: Text): DateTime
+    var
+        Result: DateTime;
+    begin
+        Evaluate(Result, Format(OnDate, 0, 9) + 'T' + TimeText + 'Z', 9);
+        exit(Result);
+    end;
+
+    /// <summary>A report of the period 08:00 to 09:00 UTC on the work date, with 10 setup and 50 run minutes.</summary>
+    procedure NewReport(var StepReport: Record "ALP Step Report"; StepIdValue: Text[100]; ReportKey: Text[100]; OutputQty: Decimal; IsFinal: Boolean)
+    begin
+        Clear(StepReport);
+        StepReport."Event Id" := CopyStr(Format(CreateGuid()), 1, MaxStrLen(StepReport."Event Id"));
+        StepReport."Report Key" := ReportKey;
+        StepReport."Step Id" := StepIdValue;
+        StepReport."Period Start" := Utc(WorkDate(), '08:00:00');
+        StepReport."Period End" := Utc(WorkDate(), '09:00:00');
+        StepReport."Run Minutes" := 50;
+        StepReport."Setup Minutes" := 10;
+        StepReport."Output Quantity" := OutputQty;
+        StepReport.Final := IsFinal;
+    end;
+
+    /// <summary>A revision of a report: the same period and key under a new event id.</summary>
+    procedure Revise(var Revision: Record "ALP Step Report"; Original: Record "ALP Step Report")
+    begin
+        Revision := Original;
+        Revision."Entry No." := 0;
+        Revision."Event Id" := CopyStr(Format(CreateGuid()), 1, MaxStrLen(Revision."Event Id"));
     end;
 
     /// <summary>Runs a command the way the API page does: process, then insert.</summary>
-    procedure FinishStep(var StepFinish: Record "ALP Step Finish")
+    procedure Report(var StepReport: Record "ALP Step Report")
     var
-        StepFinishSvc: Codeunit "ALP Step Finish Svc";
+        StepReportSvc: Codeunit "ALP Step Report Svc";
     begin
-        StepFinishSvc.Process(StepFinish);
-        StepFinish.Insert(true);
+        StepReportSvc.Process(StepReport);
+        StepReport.Insert(true);
+    end;
+
+    /// <summary>Finishes a step with one final report.</summary>
+    procedure FinishStep(ProductionOrder: Record "Production Order"; OperationNo: Code[10]; OutputQty: Decimal)
+    var
+        StepReport: Record "ALP Step Report";
+    begin
+        NewReport(StepReport, StepId(ProductionOrder, OperationNo), 'final', OutputQty, true);
+        Report(StepReport);
     end;
 }
