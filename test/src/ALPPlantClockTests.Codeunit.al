@@ -53,4 +53,27 @@ codeunit 50156 "ALP Plant Clock Tests"
 
         Assert.AreEqual(CalcDate('<-1D>', WorkDate()), PlantClock.PeriodProductionDate(Helper.Utc(WorkDate(), '00:00:00')), 'Period ending at midnight');
     end;
+
+    [Test]
+    procedure TimeZone_IsAcceptedAsTyped()
+    var
+        Setup: Record "ALP Shopfloor Setup";
+    begin
+        // As an admin types it on the setup page: through the field's validation.
+        Setup.GetOrInit();
+
+        Setup.Validate("Time Zone", 'W. Europe Standard Time');
+
+        Assert.AreEqual('W. Europe Standard Time', Setup."Time Zone", 'Time zone');
+    end;
+
+    [Test]
+    procedure TimeZone_UnknownIsRefused()
+    var
+        Setup: Record "ALP Shopfloor Setup";
+    begin
+        Setup.GetOrInit();
+
+        asserterror Setup.Validate("Time Zone", 'No Such Zone');
+    end;
 }

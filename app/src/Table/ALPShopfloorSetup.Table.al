@@ -23,8 +23,25 @@ table 50100 "ALP Shopfloor Setup"
         field(3; "Time Zone"; Text[180])
         {
             Caption = 'Time Zone';
-            TableRelation = "Time Zone".ID;
-            ValidateTableRelation = true;
+
+            // "Time Zone" is keyed by a number, so BC cannot check its ID through a table relation.
+            trigger OnValidate()
+            var
+                TimeZoneSelection: Codeunit "Time Zone Selection";
+            begin
+                if "Time Zone" <> '' then
+                    TimeZoneSelection.ValidateTimeZone("Time Zone");
+            end;
+
+            trigger OnLookup()
+            var
+                TimeZoneSelection: Codeunit "Time Zone Selection";
+                TimeZoneId: Text[180];
+            begin
+                TimeZoneId := "Time Zone";
+                if TimeZoneSelection.LookupTimeZone(TimeZoneId) then
+                    Validate("Time Zone", TimeZoneId);
+            end;
         }
         field(4; "Production Day Starts At"; Time)
         {
