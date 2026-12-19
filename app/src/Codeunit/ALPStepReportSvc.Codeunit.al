@@ -193,7 +193,9 @@ codeunit 50101 "ALP Step Report Svc"
         if (OutputDelta = 0) and (ScrapDelta = 0) and (SetupDelta = 0) and (RunDelta = 0) and not Finish then
             exit(false);
 
-        PostOutputLine(StepReport, RoutingLine, OutputDelta, ScrapDelta, SetupDelta, RunDelta, StepReport.Final);
+        // A line posted as not finished would open a finished operation again.
+        PostOutputLine(StepReport, RoutingLine, OutputDelta, ScrapDelta, SetupDelta, RunDelta,
+            StepReport.Final or (RoutingLine."Routing Status" = RoutingLine."Routing Status"::Finished));
         StepReport."Posted Output Quantity" := StepReport."Output Quantity";
         StepReport."Posted Scrap Quantity" := StepReport."Scrap Quantity";
         StepReport."Posted Setup Minutes" := StepReport."Setup Minutes";

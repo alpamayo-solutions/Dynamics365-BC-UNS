@@ -283,6 +283,7 @@ codeunit 50152 "ALP Step Report Tests"
         StepReport."Period Start" := Helper.Utc(CalcDate('<-1D>', WorkDate()), '08:00:00');
         StepReport."Period End" := Helper.Utc(CalcDate('<-1D>', WorkDate()), '09:00:00');
         Helper.Report(StepReport);
+        Helper.SetPostOutput(false);
 
         Assert.AreEqual(StepReport.Result::Posted, StepReport.Result, 'Result');
         CapacityLedgerEntry.Get(StepReport."Capacity Ledger Entry No.");
@@ -290,7 +291,6 @@ codeunit 50152 "ALP Step Report Tests"
         Helper.GetRoutingLine(ProductionOrder, '10', RoutingLine);
         Assert.AreEqual(10, RoutingLine."ALP Output Qty.", 'Output unchanged');
         Assert.AreEqual(RoutingLine."Routing Status"::Finished, RoutingLine."Routing Status", 'The step stays finished');
-        Helper.SetPostOutput(false);
     end;
 
     [Test]
