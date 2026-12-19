@@ -66,7 +66,8 @@ reports what happened: a shift lead may start a later step first) and refuses re
 - Upgrading from 1.x works in place. The 1.x execution tables are obsolete since 2.0 and their data is
   deleted during the upgrade; nothing from 1.x is carried over.
 - Permission sets:
-  - **ALP Shopfloor Exec** for the Execution app's integration user (Entra app). With Post Output on,
+  - **ALP Shopfloor Exec** for the Execution app's integration user (Entra app), next to the standard
+    set every user needs (*D365 BASIC*). With Post Output on,
     the user also needs the standard rights to post output journals (for example *D365 MFG, EDIT*).
   - **ALP Shopfloor View** for read-only users, **ALP Shopfloor Admin** for whoever maintains the setup.
 

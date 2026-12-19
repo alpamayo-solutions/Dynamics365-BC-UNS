@@ -1,6 +1,7 @@
 /// <summary>
 /// For the Execution app's integration user (Entra app). Together with ALP Shopfloor View it covers reading the
-/// order book and every write of the Execution app. Posting output (Setup: Post Output) additionally needs the
+/// order book and every write of the Execution app, next to D365 BASIC. Moving a step lets Business Central schedule
+/// the order again, which the planning tables below are for. Posting output (Setup: Post Output) additionally needs the
 /// standard permissions to post output journals, for example D365 MFG, EDIT / D365 BUS FULL ACCESS.
 /// </summary>
 permissionset 50041 "ALP Shopfloor Exec"
@@ -18,6 +19,23 @@ permissionset 50041 "ALP Shopfloor Exec"
         tabledata "Production Order" = RM,
         tabledata "Prod. Order Line" = RM,
         tabledata "Prod. Order Routing Line" = RM,
+        tabledata "Prod. Order Capacity Need" = RIMD,
+        tabledata "Prod. Order Component" = RM,
+        tabledata "Reservation Entry" = RIMD,
+        tabledata "Calendar Entry" = R,
+        tabledata "Calendar Absence Entry" = R,
+        tabledata "Manufacturing Setup" = R,
+        tabledata "Capacity Constrained Resource" = R,
+        tabledata "Shop Calendar Holiday" = R,
+        tabledata "Stockkeeping Unit" = R,
+        tabledata Location = R,
+        tabledata Vendor = R,
+        tabledata "Requisition Line" = R,
+        tabledata "Action Message Entry" = RIMD,
+        tabledata "Prod. Order Routing Tool" = RIMD,
+        tabledata "Prod. Order Routing Personnel" = RIMD,
+        tabledata "Prod. Order Rtng Qlty Meas." = RIMD,
+        tabledata "Prod. Order Rtng Comment Line" = RIMD,
         tabledata "Record Link" = RIMD,
         tabledata Employee = R,
         tabledata Scrap = R,
