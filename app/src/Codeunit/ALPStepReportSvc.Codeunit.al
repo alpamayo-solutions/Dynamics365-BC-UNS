@@ -11,7 +11,10 @@
 ///   that output is in inventory (lots, consumption, later use), so the Execution app does not allow that correction.
 ///
 /// A repeat of an Event Id is a Duplicate and changes nothing. A new period for a step that is already done is a
-/// Duplicate as well: the first finish wins. A revision of a period of a done step is processed.
+/// Duplicate as well: the first finish wins. Two exceptions are processed: a revision of a period, and a further
+/// period (not Final) of a step that a report finished, for time entered later for an earlier day.
+///
+/// A revision keeps the production date of the period it revises, also when the plant clock was set up differently then.
 ///
 /// Where the step ran: a report that names a work or machine center outside the step's planned place moves the
 /// step there first, while nothing is booked on it yet. A machine center of the planned work center is inside it:
@@ -57,7 +60,9 @@ codeunit 50101 "ALP Step Report Svc"
         StepReport."Production Date" := PlantClock.PeriodProductionDate(StepReport."Period End");
 
         HasPrevious := FindActive(StepReport, Previous);
-        if not HasPrevious and StepResolver.IsDone(RoutingLine) then begin
+        if HasPrevious then
+            StepReport."Production Date" := Previous."Production Date";
+        if not HasPrevious and StepResolver.IsDone(RoutingLine) and (StepReport.Final or not IsFinishedByReport(StepReport)) then begin
             MarkDuplicate(StepReport);
             exit;
         end;
@@ -127,6 +132,16 @@ codeunit 50101 "ALP Step Report Svc"
         Previous.SetRange("Report Key", StepReport."Report Key");
         Previous.SetRange(Status, Previous.Status::Active);
         exit(Previous.FindLast());
+    end;
+
+    local procedure IsFinishedByReport(StepReport: Record "ALP Step Report"): Boolean
+    var
+        FinalReport: Record "ALP Step Report";
+    begin
+        FinalReport.SetRange("Step Id", StepReport."Step Id");
+        FinalReport.SetRange(Status, FinalReport.Status::Active);
+        FinalReport.SetRange(Final, true);
+        exit(not FinalReport.IsEmpty());
     end;
 
     /// <summary>Moves the step where it ran when that is outside its planned place and nothing is booked on it yet.</summary>

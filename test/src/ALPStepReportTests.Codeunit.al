@@ -266,6 +266,59 @@ codeunit 50152 "ALP Step Report Tests"
     end;
 
     [Test]
+    procedure EarlierPeriodOfStepFinishedByReport_PostsOnItsOwnDate()
+    var
+        ProductionOrder: Record "Production Order";
+        WorkCenter: Record "Work Center";
+        StepReport: Record "ALP Step Report";
+        RoutingLine: Record "Prod. Order Routing Line";
+        CapacityLedgerEntry: Record "Capacity Ledger Entry";
+    begin
+        Helper.SetPostOutput(true);
+        Helper.CreateReleasedOrderTwoSteps(ProductionOrder, WorkCenter, 10);
+        Helper.FinishStep(ProductionOrder, '10', 10);
+
+        Helper.NewReport(StepReport, Helper.StepId(ProductionOrder, '10'), 'forgotten', 0, false);
+        StepReport."Setup Minutes" := 0;
+        StepReport."Period Start" := Helper.Utc(CalcDate('<-1D>', WorkDate()), '08:00:00');
+        StepReport."Period End" := Helper.Utc(CalcDate('<-1D>', WorkDate()), '09:00:00');
+        Helper.Report(StepReport);
+
+        Assert.AreEqual(StepReport.Result::Posted, StepReport.Result, 'Result');
+        CapacityLedgerEntry.Get(StepReport."Capacity Ledger Entry No.");
+        Assert.AreEqual(CalcDate('<-1D>', WorkDate()), CapacityLedgerEntry."Posting Date", 'Posted on its own date');
+        Helper.GetRoutingLine(ProductionOrder, '10', RoutingLine);
+        Assert.AreEqual(10, RoutingLine."ALP Output Qty.", 'Output unchanged');
+        Assert.AreEqual(RoutingLine."Routing Status"::Finished, RoutingLine."Routing Status", 'The step stays finished');
+        Helper.SetPostOutput(false);
+    end;
+
+    [Test]
+    procedure Revision_AfterClockChange_KeepsProductionDate()
+    var
+        ProductionOrder: Record "Production Order";
+        WorkCenter: Record "Work Center";
+        StepReport: Record "ALP Step Report";
+        Revision: Record "ALP Step Report";
+    begin
+        Helper.SetPostOutput(false);
+        Helper.SetClock('W. Europe Standard Time', 060000T);
+        Helper.CreateReleasedOrderTwoSteps(ProductionOrder, WorkCenter, 10);
+        Helper.NewReport(StepReport, Helper.StepId(ProductionOrder, '10'), 'night', 10, true);
+        StepReport."Period Start" := Helper.Utc(CalcDate('<-1D>', WorkDate()), '21:00:00');
+        StepReport."Period End" := Helper.Utc(WorkDate(), '03:30:00');
+        Helper.Report(StepReport);
+
+        Helper.SetClock('W. Europe Standard Time', 0T);
+        Helper.Revise(Revision, StepReport);
+        Revision."Run Minutes" := 40;
+        Helper.Report(Revision);
+
+        Assert.AreEqual(CalcDate('<-1D>', WorkDate()), Revision."Production Date", 'The original date');
+        Helper.SetClock('', 0T);
+    end;
+
+    [Test]
     procedure BeforePreviousStep_IsRecorded()
     var
         ProductionOrder: Record "Production Order";

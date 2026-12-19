@@ -205,6 +205,11 @@ Refusals (400):
   The Execution app does not offer corrections of periods outside that range when Post Output is on.
 
 A new period for a step that is already done is answered `Duplicate`: the first finish wins.
+Exception: a further period that is not `final`, on a step a report finished, is recorded and posted on its own
+production date (time entered later for an earlier day).
+
+A revision keeps the production date of the report it revises, also when the plant clock was set up differently then.
+The Execution app keeps the periods BC holds (key and bounds) when a setting changes, and reports only the rest.
 
 ### `personTimes`
 
