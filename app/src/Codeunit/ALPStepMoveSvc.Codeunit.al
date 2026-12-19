@@ -5,6 +5,8 @@
 /// The move uses the standard field validation of the routing line, so Business Central recalculates
 /// the line exactly as when a planner changes it by hand. Only the description stays: that validation
 /// copies the new center's name into it, but the operation is the same one, now done elsewhere.
+/// The Due Date stays as well: it is what was promised, and a move on the shop floor does not change that.
+/// Starting and ending dates follow the new center.
 /// </summary>
 codeunit 50104 "ALP Step Move Svc"
 {
@@ -43,7 +45,10 @@ codeunit 50104 "ALP Step Move Svc"
     var
         WorkCenter: Record "Work Center";
         MachineCenter: Record "Machine Center";
+        ProductionOrder: Record "Production Order";
         Operation: Text[100];
+        OrderDueDate: Date;
+        LineDueDates: Dictionary of [Integer, Date];
     begin
         if StepResolver.IsDone(RoutingLine) or StepResolver.HasPostedCapacity(RoutingLine) then
             Error(StepStartedErr, StepResolver.FormatStepId(RoutingLine));
@@ -63,10 +68,51 @@ codeunit 50104 "ALP Step Move Svc"
                 end;
         end;
 
+        ProductionOrder.Get(RoutingLine.Status, RoutingLine."Prod. Order No.");
+        OrderDueDate := ProductionOrder."Due Date";
+        LineDueDates := GetLineDueDates(RoutingLine);
+
         Operation := RoutingLine.Description;
         RoutingLine.Validate(Type, ToType);
         RoutingLine.Validate("No.", ToNo);
         RoutingLine.Description := Operation;
         RoutingLine.Modify(true);
+
+        KeepDueDates(RoutingLine, OrderDueDate, LineDueDates);
+    end;
+
+    local procedure GetLineDueDates(RoutingLine: Record "Prod. Order Routing Line") LineDueDates: Dictionary of [Integer, Date]
+    var
+        ProdOrderLine: Record "Prod. Order Line";
+    begin
+        ProdOrderLine.SetRange(Status, RoutingLine.Status);
+        ProdOrderLine.SetRange("Prod. Order No.", RoutingLine."Prod. Order No.");
+        if ProdOrderLine.FindSet() then
+            repeat
+                LineDueDates.Add(ProdOrderLine."Line No.", ProdOrderLine."Due Date");
+            until ProdOrderLine.Next() = 0;
+    end;
+
+    /// <summary>
+    /// Writes the due dates back without validation: validating one would schedule the order again from it.
+    /// </summary>
+    local procedure KeepDueDates(RoutingLine: Record "Prod. Order Routing Line"; OrderDueDate: Date; LineDueDates: Dictionary of [Integer, Date])
+    var
+        ProductionOrder: Record "Production Order";
+        ProdOrderLine: Record "Prod. Order Line";
+        LineNo: Integer;
+    begin
+        foreach LineNo in LineDueDates.Keys() do
+            if ProdOrderLine.Get(RoutingLine.Status, RoutingLine."Prod. Order No.", LineNo) then
+                if ProdOrderLine."Due Date" <> LineDueDates.Get(LineNo) then begin
+                    ProdOrderLine."Due Date" := LineDueDates.Get(LineNo);
+                    ProdOrderLine.Modify();
+                end;
+
+        ProductionOrder.Get(RoutingLine.Status, RoutingLine."Prod. Order No.");
+        if ProductionOrder."Due Date" <> OrderDueDate then begin
+            ProductionOrder."Due Date" := OrderDueDate;
+            ProductionOrder.Modify();
+        end;
     end;
 }

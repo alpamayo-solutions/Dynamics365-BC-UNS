@@ -48,6 +48,43 @@ codeunit 50155 "ALP Step Move Tests"
     end;
 
     [Test]
+    procedure Move_KeepsTheDueDateOfTheOrderAndItsLine()
+    var
+        ProductionOrder: Record "Production Order";
+        ProdOrderLine: Record "Prod. Order Line";
+        WorkCenter: Record "Work Center";
+        OtherWorkCenter: Record "Work Center";
+        StepMove: Record "ALP Step Move";
+        Promised: Date;
+    begin
+        Helper.CreateReleasedOrderTwoSteps(ProductionOrder, WorkCenter, 10);
+        LibraryManufacturing.CreateWorkCenterWithCalendar(OtherWorkCenter);
+        // The order is promised ten days after it ends: rescheduling would pull the due date to its end.
+        FindLine(ProductionOrder, ProdOrderLine);
+        Promised := ProdOrderLine."Ending Date" + 10;
+        ProdOrderLine."Due Date" := Promised;
+        ProdOrderLine.Modify();
+        ProductionOrder.Find();
+        ProductionOrder."Due Date" := Promised;
+        ProductionOrder.Modify();
+
+        Move(StepMove, Helper.StepId(ProductionOrder, '10'), 'Work Center', OtherWorkCenter."No.");
+        Move(StepMove, Helper.StepId(ProductionOrder, '20'), 'Work Center', OtherWorkCenter."No.");
+
+        ProductionOrder.Find();
+        FindLine(ProductionOrder, ProdOrderLine);
+        Assert.AreEqual(Promised, ProdOrderLine."Due Date", 'Due date of the line');
+        Assert.AreEqual(Promised, ProductionOrder."Due Date", 'Due date of the order');
+    end;
+
+    local procedure FindLine(ProductionOrder: Record "Production Order"; var ProdOrderLine: Record "Prod. Order Line")
+    begin
+        ProdOrderLine.SetRange(Status, ProductionOrder.Status);
+        ProdOrderLine.SetRange("Prod. Order No.", ProductionOrder."No.");
+        ProdOrderLine.FindFirst();
+    end;
+
+    [Test]
     procedure Move_FinishedStep_IsRefused()
     var
         ProductionOrder: Record "Production Order";

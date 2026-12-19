@@ -15,6 +15,8 @@ permissionset 50041 "ALP Shopfloor Exec"
         tabledata "ALP Person Time Entry" = RIM,
         tabledata "ALP Order Note" = RID,
         tabledata "ALP Step Move" = RI,
+        tabledata "Production Order" = RM,
+        tabledata "Prod. Order Line" = RM,
         tabledata "Prod. Order Routing Line" = RM,
         tabledata "Record Link" = RIMD,
         tabledata Employee = R,

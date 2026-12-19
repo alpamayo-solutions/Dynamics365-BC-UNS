@@ -249,8 +249,8 @@ Move a not-yet-started step to another work or machine center.
 
 POST `eventId, stepId, toType, toNo`. Refused (400) when the step has output or is finished.
 The move validates the routing line's new center the standard way, so Business Central recalculates the
-order's dates exactly as when a planner changes the center by hand (its Due Date can move with them). The
-operation keeps its description.
+order's starting and ending dates exactly as when a planner changes the center by hand. The Due Date of the
+order and its lines stays, also when the order now ends after it. The operation keeps its description.
 
 ### `stepPlans`
 
