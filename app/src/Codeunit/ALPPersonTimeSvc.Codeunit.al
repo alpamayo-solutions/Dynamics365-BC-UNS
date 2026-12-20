@@ -3,11 +3,14 @@
 /// A session is revised by sending its slices again under a new Session Key: the rows of every other key of the
 /// same Session Id become Superseded. A row with Cancelled = true cancels every row of the session.
 /// Nothing is posted: person time is kept for reporting and costing outside the posting flow.
+/// Each row gets the production date of its start (ALP Plant Clock). The Execution app cuts slices at the
+/// boundary Shopfloor Execution Setup names (Person Time Split), so a row does not cross it.
 /// </summary>
 codeunit 50102 "ALP Person Time Svc"
 {
     var
         StepResolver: Codeunit "ALP Step Resolver";
+        PlantClock: Codeunit "ALP Plant Clock";
         SessionIdRequiredErr: Label 'Session Id and Session Key are required.';
         EmployeeRequiredErr: Label 'Employee No. is required.';
         TimesRequiredErr: Label 'Started At and Ended At are required, and Ended At must not be before Started At.';
@@ -52,6 +55,7 @@ codeunit 50102 "ALP Person Time Svc"
         if PersonTime."Work Place Type" <> '' then
             PersonTime."Work Place Type" := CopyStr(Format(StepResolver.ParseWorkPlaceType(PersonTime."Work Place Type")), 1, MaxStrLen(PersonTime."Work Place Type"));
 
+        PersonTime."Production Date" := PlantClock.ProductionDate(PersonTime."Started At");
         PersonTime.Minutes := Round((PersonTime."Ended At" - PersonTime."Started At") / 60000, 0.01);
         SetSessionStatus(PersonTime."Session Id", PersonTime."Session Key", "ALP Person Time Status"::Superseded);
         PersonTime.Status := PersonTime.Status::Active;

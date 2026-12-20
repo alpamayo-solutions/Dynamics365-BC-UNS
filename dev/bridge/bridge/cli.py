@@ -5,12 +5,12 @@ from rich.console import Console
 
 from .commands.e2e import e2e
 from .commands.execution import (
-    finish,
     machine_centers,
     move,
     note,
     person_time,
     plan,
+    report,
     steps,
 )
 from .commands.orders import (
@@ -30,7 +30,7 @@ console = Console()
 @click.group()
 @click.version_option(package_name="bridge")
 def cli():
-    """Dev CLI for the UNS Bridge Connector 2.0 (Business Central Shopfloor API).
+    """Dev CLI for the UNS Bridge Connector 2.1 (Business Central Shopfloor API).
 
     Reads the order book and writes execution facts the way the PREKIT Execution app does.
     SaaS: BC_TENANT/BC_ENV + az login. On-prem/container: BC_API_BASE_URL (+ BC_USERNAME/BC_PASSWORD).
@@ -143,7 +143,7 @@ for command in (
     setup,
     steps,
     machine_centers,
-    finish,
+    report,
     person_time,
     note,
     move,

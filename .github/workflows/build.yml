@@ -43,7 +43,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release download v1.5.2 -R ${{ github.repository }} -p "*.zip" -D previous
+        run: gh release download v2.0.0 -R ${{ github.repository }} -p "*.zip" -D previous
 
       - name: Build, upgrade and test in BC container
         shell: pwsh

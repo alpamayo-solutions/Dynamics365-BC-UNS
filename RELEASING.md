@@ -44,14 +44,14 @@ gh release create v1.1.0 \
 
 1. **Version extraction:** `v1.1.0` → `1.1.0.0` in `app/app.json`
 2. **Commit:** Version bump committed to `main`
-3. **Build:** App compiled in a BC 26 container with CodeCop and UICop, the last 1.x release installed and upgraded to the build, test app run
+3. **Build:** App compiled in a BC 26 container with CodeCop and UICop, the last 2.0 release installed and upgraded to the build, test app run
 4. **Upload:** Zip file attached to the release
 
 ## CI/CD Workflows
 
 | Workflow | Trigger | Purpose |
 |----------|---------|---------|
-| `build.yml` | PRs to main, manual | Compiles, tests the upgrade from 1.5.2, runs the test app |
+| `build.yml` | PRs to main, manual | Compiles, tests the upgrade from 2.0.0, runs the test app |
 | `release.yml` | Release created | Bumps version, builds, uploads artifact |
 
 ## Version Convention

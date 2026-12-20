@@ -96,6 +96,10 @@ table 50102 "ALP Person Time Entry"
             Caption = 'Received At';
             DataClassification = SystemMetadata;
         }
+        field(19; "Production Date"; Date)
+        {
+            Caption = 'Production Date';
+        }
     }
 
     keys

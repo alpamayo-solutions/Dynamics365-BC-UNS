@@ -194,7 +194,10 @@ class BCClient:
         if order_no:
             filters.append(f"prodOrderNo eq {_odata_str(order_no)}")
         if step_id:
-            filters.append(f"stepId eq {_odata_str(step_id)}")
+            # stepId is computed and cannot be filtered: filter on its parts (contract, "Step id").
+            order, ref, operation = step_id.split(":")
+            filters.append(f"prodOrderNo eq {_odata_str(order)} and routingReferenceNo eq {int(ref)}"
+                           f" and operationNo eq {_odata_str(operation)}")
         params = {"$top": str(top)}
         if filters:
             params["$filter"] = " and ".join(filters)
@@ -243,8 +246,15 @@ class BCClient:
     # Every write is one command row with an idempotency key; a repeat returns
     # 201 with result = "Duplicate" (orderNotes: the existing row).
 
-    def post_step_finish(self, payload: dict[str, Any]) -> dict[str, Any]:
-        return self._request("POST", f"{self.custom_api_url}/stepFinishes", json=payload)
+    def post_step_report(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return self._request("POST", f"{self.custom_api_url}/stepReports", json=payload)
+
+    def get_shopfloor_setup(self) -> dict[str, Any]:
+        rows = self._list("shopfloorSetup", {})
+        return rows[0] if rows else {}
+
+    def get_work_center_groups(self) -> list[dict[str, Any]]:
+        return self._list("workCenterGroups", {})
 
     def post_person_time(self, payload: dict[str, Any]) -> dict[str, Any]:
         return self._request("POST", f"{self.custom_api_url}/personTimes", json=payload)

@@ -243,9 +243,9 @@ codeunit 50200 "ALP Demo Seed"
     var
         ProductionOrder: Record "Production Order";
         RoutingLine: Record "Prod. Order Routing Line";
-        StepFinish: Record "ALP Step Finish";
+        StepReport: Record "ALP Step Report";
         StepResolver: Codeunit "ALP Step Resolver";
-        StepFinishSvc: Codeunit "ALP Step Finish Svc";
+        StepReportSvc: Codeunit "ALP Step Report Svc";
         Done: Integer;
     begin
         Done := 0;
@@ -269,15 +269,17 @@ codeunit 50200 "ALP Demo Seed"
             repeat
                 if Done < FinishedSteps then begin
                     Done += 1;
-                    Clear(StepFinish);
-                    StepFinish."Event Id" := CopyStr(StrSubstNo(SeedEventTok, ProductionOrder."No.", RoutingLine."Operation No."), 1, MaxStrLen(StepFinish."Event Id"));
-                    StepFinish."Step Id" := StepResolver.FormatStepId(RoutingLine);
-                    StepFinish."Started At" := CurrentDateTime() - (FinishedSteps - Done + 1) * 3600000;
-                    StepFinish."Finished At" := StepFinish."Started At" + 3000000;
-                    StepFinish."Output Quantity" := Quantity;
-                    StepFinish."Employee No." := 'EMP-0003';
-                    StepFinishSvc.Process(StepFinish);
-                    StepFinish.Insert(true);
+                    Clear(StepReport);
+                    StepReport."Event Id" := CopyStr(StrSubstNo(SeedEventTok, ProductionOrder."No.", RoutingLine."Operation No."), 1, MaxStrLen(StepReport."Event Id"));
+                    StepReport."Report Key" := 'final';
+                    StepReport."Step Id" := StepResolver.FormatStepId(RoutingLine);
+                    StepReport."Period Start" := CurrentDateTime() - (FinishedSteps - Done + 1) * 3600000;
+                    StepReport."Period End" := StepReport."Period Start" + 3000000;
+                    StepReport."Output Quantity" := Quantity;
+                    StepReport."Employee No." := 'EMP-0003';
+                    StepReport.Final := true;
+                    StepReportSvc.Process(StepReport);
+                    StepReport.Insert(true);
                 end;
             until RoutingLine.Next() = 0;
     end;

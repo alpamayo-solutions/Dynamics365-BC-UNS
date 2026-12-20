@@ -105,4 +105,29 @@ codeunit 50153 "ALP Person Time Tests"
         asserterror Slice(PersonTime, 's1', 's1:0-a', 0, 'NOSUCHEMP', Helper.StepId(ProductionOrder, '10'), 080000T, 090000T);
         Assert.AssertRecordNotFound();
     end;
+
+    [Test]
+    procedure Slice_GetsProductionDateOfItsStart()
+    var
+        ProductionOrder: Record "Production Order";
+        WorkCenter: Record "Work Center";
+        PersonTime: Record "ALP Person Time Entry";
+        PersonTimeSvc: Codeunit "ALP Person Time Svc";
+    begin
+        // A slice starting at 03:30 UTC (04:30 or 05:30 in Zurich) belongs to the night shift of the day before.
+        Helper.SetClock('W. Europe Standard Time', 060000T);
+        Helper.CreateReleasedOrderTwoSteps(ProductionOrder, WorkCenter, 10);
+        PersonTime."Event Id" := 'pd:0';
+        PersonTime."Session Id" := 'pd';
+        PersonTime."Session Key" := 'pd';
+        PersonTime."Employee No." := Helper.CreateEmployee();
+        PersonTime."Step Id" := Helper.StepId(ProductionOrder, '10');
+        PersonTime."Started At" := Helper.Utc(WorkDate(), '03:30:00');
+        PersonTime."Ended At" := Helper.Utc(WorkDate(), '04:00:00');
+
+        PersonTimeSvc.Process(PersonTime);
+
+        Assert.AreEqual(CalcDate('<-1D>', WorkDate()), PersonTime."Production Date", 'Production date');
+        Helper.SetClock('', 0T);
+    end;
 }

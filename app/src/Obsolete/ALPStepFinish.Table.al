@@ -1,13 +1,14 @@
 /// <summary>
-/// Log of step-finish commands from the Execution app. One row per received command, including
-/// idempotent repeats (Result = Duplicate), so every call is traceable.
+/// 2.0 log of step-finish commands. Replaced in 2.1 by ALP Step Report (one report per period, revisable).
+/// Kept readable so rows written by 2.0 stay in the database.
 /// </summary>
 table 50101 "ALP Step Finish"
 {
     Caption = 'Step Finish';
     DataClassification = CustomerContent;
-    LookupPageId = "ALP Step Finishes";
-    DrillDownPageId = "ALP Step Finishes";
+    ObsoleteState = Pending;
+    ObsoleteReason = 'Replaced by ALP Step Report in 2.1.';
+    ObsoleteTag = '2.1';
 
     fields
     {

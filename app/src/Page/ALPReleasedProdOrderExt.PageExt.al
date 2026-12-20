@@ -46,13 +46,13 @@ pageextension 50100 "ALP Released Prod. Order Ext" extends "Released Production 
                         SetHeld(false);
                     end;
                 }
-                action(ALPStepFinishes)
+                action(ALPStepReports)
                 {
                     ApplicationArea = Manufacturing;
-                    Caption = 'Step Finishes';
+                    Caption = 'Step Reports';
                     Image = OutputJournal;
-                    ToolTip = 'View the steps of this order finished in the Execution app.';
-                    RunObject = page "ALP Step Finishes";
+                    ToolTip = 'View what the Execution app reported for the steps of this order, per period.';
+                    RunObject = page "ALP Step Reports";
                     RunPageLink = "Prod. Order No." = field("No.");
                 }
                 action(ALPPersonTime)

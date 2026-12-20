@@ -55,7 +55,7 @@ Every write carries an idempotency key. `eventId` / `noteId` default to a new uu
 
 | Command | Endpoint |
 |---|---|
-| `bridge finish <stepId> --output N [--scrap N] [--scrap-code C] [--run-min M] [--setup-min M] [--ran-on-type "Machine Center" --ran-on-no MC1] [--employee E] [--started-at T] [--finished-at T]` | POST `stepFinishes` |
+| `bridge report <stepId> --output N [--final] [--period-start T] [--period-end T] [--report-key K] [--scrap N] [--scrap-code C] [--run-min M] [--setup-min M] [--ran-on-type "Machine Center" --ran-on-no MC1] [--employee E]` | POST `stepReports` (same `--report-key` revises a period) |
 | `bridge person-time add --employee E [--step S] [--start T] [--end T] [--session-id ID] [--session-key K] [--slice N]` | POST `personTimes` (eventId defaults to `{sessionKey}:{slice}`) |
 | `bridge person-time add --session-id ID --cancel` | POST `personTimes` with `cancelled = true` |
 | `bridge person-time list <sessionId>` | GET `personTimes` |
@@ -120,7 +120,7 @@ Custom API `.../api/alpamayo/shopfloor/v1.0/companies({id})/`:
 | `productionOrders` | GET, POST, PATCH, DELETE, `Microsoft.NAV.Refresh` |
 | `prodOrderRoutingLines`, `prodOrderComponents`, `routings`, `items`, `machineCenters` | GET |
 | `workCenters` | GET, POST |
-| `stepFinishes`, `personTimes`, `stepMoves` | POST (`personTimes` also GET) |
+| `stepReports`, `personTimes`, `stepMoves` | POST (`personTimes` also GET) |
 | `orderNotes` | GET, POST, DELETE |
 | `stepPlans` | PATCH |
 

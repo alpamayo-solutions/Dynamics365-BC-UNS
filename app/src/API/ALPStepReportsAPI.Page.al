@@ -1,14 +1,14 @@
-/// <summary>POST a step finish. See docs/execution-app-contract.md.</summary>
-page 50111 "ALP Step Finishes API"
+/// <summary>POST a step report, GET the reports of a step. See docs/execution-app-contract.md.</summary>
+page 50111 "ALP Step Reports API"
 {
     PageType = API;
-    Caption = 'Step Finishes API';
+    Caption = 'Step Reports API';
     APIPublisher = 'alpamayo';
     APIGroup = 'shopfloor';
     APIVersion = 'v1.0';
-    EntityName = 'stepFinish';
-    EntitySetName = 'stepFinishes';
-    SourceTable = "ALP Step Finish";
+    EntityName = 'stepReport';
+    EntitySetName = 'stepReports';
+    SourceTable = "ALP Step Report";
     ODataKeyFields = SystemId;
     DelayedInsert = true;
     InsertAllowed = true;
@@ -30,9 +30,25 @@ page 50111 "ALP Step Finishes API"
                 {
                     Caption = 'Event Id';
                 }
+                field(reportKey; Rec."Report Key")
+                {
+                    Caption = 'Report Key';
+                }
                 field(stepId; Rec."Step Id")
                 {
                     Caption = 'Step Id';
+                }
+                field(periodStart; Rec."Period Start")
+                {
+                    Caption = 'Period Start';
+                }
+                field(periodEnd; Rec."Period End")
+                {
+                    Caption = 'Period End';
+                }
+                field(final; Rec.Final)
+                {
+                    Caption = 'Final';
                 }
                 field(ranOnType; Rec."Ran On Type")
                 {
@@ -42,13 +58,9 @@ page 50111 "ALP Step Finishes API"
                 {
                     Caption = 'Ran On No.';
                 }
-                field(startedAt; Rec."Started At")
+                field(employeeNo; Rec."Employee No.")
                 {
-                    Caption = 'Started At';
-                }
-                field(finishedAt; Rec."Finished At")
-                {
-                    Caption = 'Finished At';
+                    Caption = 'Employee No.';
                 }
                 field(setupMinutes; Rec."Setup Minutes")
                 {
@@ -70,10 +82,6 @@ page 50111 "ALP Step Finishes API"
                 {
                     Caption = 'Scrap Code';
                 }
-                field(employeeNo; Rec."Employee No.")
-                {
-                    Caption = 'Employee No.';
-                }
                 field(prodOrderNo; Rec."Prod. Order No.")
                 {
                     Caption = 'Prod. Order No.';
@@ -84,9 +92,39 @@ page 50111 "ALP Step Finishes API"
                     Caption = 'Operation No.';
                     Editable = false;
                 }
+                field(productionDate; Rec."Production Date")
+                {
+                    Caption = 'Production Date';
+                    Editable = false;
+                }
+                field(status; Rec.Status)
+                {
+                    Caption = 'Status';
+                    Editable = false;
+                }
                 field(result; Rec.Result)
                 {
                     Caption = 'Result';
+                    Editable = false;
+                }
+                field(postedOutputQuantity; Rec."Posted Output Quantity")
+                {
+                    Caption = 'Posted Output Quantity';
+                    Editable = false;
+                }
+                field(postedScrapQuantity; Rec."Posted Scrap Quantity")
+                {
+                    Caption = 'Posted Scrap Quantity';
+                    Editable = false;
+                }
+                field(postedSetupMinutes; Rec."Posted Setup Minutes")
+                {
+                    Caption = 'Posted Setup Minutes';
+                    Editable = false;
+                }
+                field(postedRunMinutes; Rec."Posted Run Minutes")
+                {
+                    Caption = 'Posted Run Minutes';
                     Editable = false;
                 }
                 field(itemLedgerEntryNo; Rec."Item Ledger Entry No.")
@@ -110,9 +148,9 @@ page 50111 "ALP Step Finishes API"
 
     trigger OnInsertRecord(BelowxRec: Boolean): Boolean
     var
-        StepFinishSvc: Codeunit "ALP Step Finish Svc";
+        StepReportSvc: Codeunit "ALP Step Report Svc";
     begin
-        StepFinishSvc.Process(Rec);
+        StepReportSvc.Process(Rec);
         exit(true);
     end;
 }

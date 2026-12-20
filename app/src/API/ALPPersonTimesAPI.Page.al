@@ -81,6 +81,11 @@ page 50112 "ALP Person Times API"
                     Caption = 'Operation No.';
                     Editable = false;
                 }
+                field(productionDate; Rec."Production Date")
+                {
+                    Caption = 'Production Date';
+                    Editable = false;
+                }
                 field(status; Rec.Status)
                 {
                     Caption = 'Status';

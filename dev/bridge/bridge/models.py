@@ -3,7 +3,7 @@
 from datetime import UTC, date, datetime
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 def utc_now() -> datetime:
@@ -33,6 +33,13 @@ class RoutingLine(BaseModel):
     next_operation_no: str | None = Field(default=None, alias="nextOperationNo")
     type: str | None = None
     no: str | None = None
+
+    @field_validator("type")
+    @classmethod
+    def _decode_enum(cls, value: str | None) -> str | None:
+        # BC OData writes spaces in enum names as _x0020_ ("Work_x0020_Center").
+        return value.replace("_x0020_", " ") if value else value
+
     work_center_no: str | None = Field(default=None, alias="workCenterNo")
     work_center_group_code: str | None = Field(default=None, alias="workCenterGroupCode")
     description: str | None = None
